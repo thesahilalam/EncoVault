@@ -1,0 +1,6 @@
+{
+  "outputDirectory": "frontend",
+  "functions": {
+    "api/optimize.py": { "maxDuration": 60 }
+  }
+}
