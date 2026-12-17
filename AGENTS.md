@@ -7,7 +7,9 @@
 
 ## 🎯 Project Overview
 
-**EncoVault** — Local-first file encryption & compression toolkit.  
+**EncoVault** — Local-first file encryption & compression website.
+Simulation scope is four algorithms across two tabs: Caesar and AES-GCM under Encryption; RLE and Huffman under Compression. Other lab implementations are retained internally but hidden from navigation.
+Vault results include input/output size, elapsed time and repeat download. Multi-file vaults restore as ZIP with original paths. File selection is additive, replacing an existing selection with the same relative path.
 **Stack:** Vanilla HTML/CSS/JS (classic scripts), FastAPI optional backend.  
 **Deploy:** Vercel (static) + optional FastAPI on Railway/Render.  
 **Version:** 2.0.29 | **Tag:** `v2.0.29`
@@ -21,7 +23,7 @@ EncoVault/
 ├── frontend/
 │   ├── index.html          # Home entry point
 │   ├── encryption-decryption.html # File vault page
-│   ├── compression.html    # ZIP compression page
+│   ├── compression.html    # ZIP and single-file WebP, PDF and MP4 previews
 │   ├── simulation.html     # Learning labs page
 │   ├── styles.css          # Light-only design system
 │   ├── app.js              # Router + boot (loaded last)
@@ -31,7 +33,8 @@ EncoVault/
 │       ├── archive.js      # Crypto core: v4 format, HMAC, Shamir, time-lock
 │       ├── compress.js     # RLE, Huffman, Entropy
 │       ├── file-security.js # lockFiles()/unlockFiles() flow
-│       ├── reference.js    # Learn + Labs (Classical/Modern/Network/Compression)
+│       ├── reference.js    # Learn + lab navigation
+│       ├── lessons.js      # Caesar, AES (128-bit block trace and GCM), RLE and Huffman
 │       ├── store.js        # Reactive state (files/ui/crypto/settings)
 │       ├── ui.js           # Helpers: showMessage, showProgress, etc.
 │       └── zip.js          # CRC32, DEFLATE, zip ops
@@ -56,7 +59,7 @@ cd frontend && npm run dev          # http://localhost:3000
 # Production build
 cd frontend && npm run build        # → /dist/
 
-# Backend (optional, for /api/algorithms)
+# Backend (required for local PDF/video previews, uses PyMuPDF and imageio-ffmpeg)
 cd backend && python3 -m uvicorn app.main:app --port 8000
 
 # Version bump

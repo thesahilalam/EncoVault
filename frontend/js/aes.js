@@ -30,15 +30,18 @@ const AES = (() => {
   }
 
   // State is column-major: bytes 0..15 fill column 0, then 1, 2, 3 (FIPS-197 order).
-  function encryptBlock(key, block, out, outOffset) {
+  function encryptBlock(key, block, out, outOffset, trace) {
     const w = expandKey(key);
     const s = Array.from(block);
     for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) s[c*4+r] ^= w[c][r];      // AddRoundKey
+    trace?.(0, "AddRoundKey", s.slice(), w.slice(0, 4).flat());
     for (let round = 1; round <= 10; round++) {
       for (let i = 0; i < 16; i++) s[i] = SBOX[s[i]];                                  // SubBytes
+      trace?.(round, "SubBytes", s.slice());
       const t = s.slice();                                                              // ShiftRows: row r shifts left by r
       for (let r = 1; r < 4; r++) for (let c = 0; c < 4; c++) t[c*4+r] = s[((c+r)%4)*4+r];
       for (let i = 0; i < 16; i++) s[i] = t[i];
+      trace?.(round, "ShiftRows", s.slice());
       if (round < 10) for (let c = 0; c < 4; c++) {                                     // MixColumns
         const a = [s[4*c], s[4*c+1], s[4*c+2], s[4*c+3]];
         const m = a.map(xtime);
@@ -47,7 +50,9 @@ const AES = (() => {
         s[4*c+2] = a[0] ^ a[1] ^ m[2] ^ m[3] ^ a[3];
         s[4*c+3] = m[0] ^ a[0] ^ a[1] ^ a[2] ^ m[3];
       }
+      if (round < 10) trace?.(round, "MixColumns", s.slice());
       for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) s[c*4+r] ^= w[round*4+c][r];
+      trace?.(round, "AddRoundKey", s.slice(), w.slice(round*4, round*4+4).flat());
     }
     for (let i = 0; i < 16; i++) out[outOffset + i] = s[i];
     return out;

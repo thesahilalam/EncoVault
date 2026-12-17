@@ -7,7 +7,7 @@ EncoVault is a local learning and demo tool for **Data Encryption and Compressio
 - Learn and run Caesar, AES, RSA, RLE, Huffman, and LZW.
 - Encrypt only, compress only, or run both in either order.
 - Lock and unlock arbitrary files locally with password-derived AES-GCM; optional gzip compression runs before encryption when it reduces size. A folder or multi-file selection becomes one `.encovault` archive.
-- Compress and decompress arbitrary files locally with gzip and show measured before/after size. Image files can optionally be re-encoded to WebP at a chosen quality; video uses a lossless gzip attempt.
+- ZIP and WebP run in the browser. For PDF and video previews, install dependencies with `python3 -m pip install -r backend/requirements.txt` and run `python3 -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000` from the project root. Open http://127.0.0.1:8000/compression.html and select one file. Preview sends PDFs and videos (up to 250 MB) to this local service. Adjust strength and preview again to compare exact sizes before downloading. Strength is an encoder setting, not a guaranteed percentage reduction. MP4 output includes the first video and first audio stream. Batches and folders use ZIP.
 - Process pasted text or load a text file (up to 500 KB) in the browser.
 - Compare input/output size and elapsed processing time, inspect algorithm metadata, and download the result.
 - Reverse single-step encryption/compression in Learn mode while the generated metadata remains in the page.

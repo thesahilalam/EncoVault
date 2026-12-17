@@ -49,6 +49,15 @@ function showResults(title,items,verb){
   const target=document.getElementById("results");
   if(!target)return;
   target.innerHTML=`<div class="result-card"><h3>${escapeHTML(String(title))}</h3>${items.map(item=>`<div class="result-entry"><span>${escapeHTML(String(item.source||""))}${item.name?` → ${escapeHTML(String(item.name))}`:""}</span><span>${escapeHTML(String(item.detail||verb||""))}</span></div>`).join("")}</div>`;
+  document.getElementById("operation-message")?.replaceChildren();
+  items.forEach(item => {
+    if (!item.blob) return;
+    const button = document.createElement("button");
+    button.className = "browse-button";
+    button.textContent = "Download " + item.name;
+    button.onclick = () => downloadBlob(item.blob, item.name);
+    target.querySelector(".result-card").append(button);
+  });
 }
 
 function downloadBlob(blob,name){
