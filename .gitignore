@@ -1,6 +1,7 @@
 # Dependencies
 .venv/
 node_modules/
+frontend/media-libs/
 __pycache__/
 *.pyc
 

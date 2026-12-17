@@ -10,7 +10,9 @@ async function compressImage(file,quality,format){
   const extension=format==="image/jpeg"?"jpg":"webp";const outputName=file.name.replace(/\.[^/.]+$/i,"")+`.${extension}`;return {blob,name:outputName};
 }
 
+let cancelMediaPreview;
 function configureCompression(button) {
+  cancelMediaPreview?.();
   const card = button.closest(".work-card");
   card.querySelector(".media-settings")?.remove();
   const file = selectedFiles[0];
@@ -26,7 +28,7 @@ function configureCompression(button) {
   if (!media) return;
 
   const panel = document.createElement("div");
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  button.disabled = false;
   panel.className = "media-settings";
   const format = {image: "WebP image", pdf: "Optimized PDF", video: "MP4 video"}[kind];
   panel.innerHTML = `
@@ -38,7 +40,7 @@ function configureCompression(button) {
       <input type="range" min="1" max="100" value="50" id="strength" style="width:100%">
       <div style="display:flex;justify-content:space-between"><small>Higher quality</small><small>Smaller size</small></div>
       <p class="card-copy">${kind === "image" ? "WebP keeps dimensions. Animated images become a single frame." :
-        kind === "pdf" ? "Reduces embedded image quality. Text-only PDFs may shrink very little." :
+        kind === "pdf" ? "Optimizes embedded JPEG images. Other PDFs may shrink very little." :
         "H.264 with the first audio track. Stronger compression can reduce resolution. Subtitles are omitted."}</p>
       <p class="security-note" aria-live="polite"></p>
     </div>`;
@@ -53,8 +55,7 @@ function configureCompression(button) {
     panel.querySelector("#media-options").hidden = zip;
     panel.querySelector("output").textContent = slider.value + " / 100";
     status.textContent = "Original " + formatSize(file.size) + " · Preview to calculate output size." +
-      (kind === "image" ? "" : local ? " Preview uses your local server (250 MB max)." :
-        " Preview uploads this file to EncoVault on Vercel. Input and output must each be under 4 MB.");
+      " Files stay on your device.";
     button.textContent = zip ? "Create ZIP archive" : "Preview compressed size";
     button.onclick = zip ? compressFiles : preview;
   }
@@ -73,19 +74,31 @@ function configureCompression(button) {
         blob = (await compressImage(file, (98 - strength * 0.8) / 100, "image/webp")).blob;
         if (blob.type !== "image/webp") throw new Error("WebP encoding unavailable in this browser.");
       } else {
-        const limit = local ? 250 : 4;
+        const limit = kind === "video" ? 500 : 110;
         if (file.size > limit * 1024 * 1024) throw new Error("Choose a file under " + limit + " MB.");
-        const data = new FormData();
-        data.append("file", file);
-        const route = local ? "/api/optimize/" + kind + "?" : "/api/optimize?kind=" + kind + "&";
-        const response = await fetch(route + "strength=" + strength, {method:"POST", body:data});
-        if (!response.ok) {
-          const error = await response.json().catch(() => ({}));
-          throw new Error(error.detail || "Preview failed. Try a smaller file.");
+        const worker = new Worker("js/media-worker.js");
+        button.disabled = false;
+        button.textContent = "Cancel preview";
+        try {
+          blob = await new Promise((resolve,reject) => {
+            cancelMediaPreview = () => reject(new Error("Preview cancelled."));
+            button.onclick = cancelMediaPreview;
+            worker.onerror = () => reject(new Error("Cannot load the browser encoder. Reload and try again."));
+            worker.onmessage = ({data}) => {
+              if (data.error) reject(new Error(data.error));
+              else if (data.blob) resolve(data.blob);
+              else status.textContent = "Processing on your device · " + data.progress + "%";
+            };
+            worker.postMessage({file,kind,strength});
+          });
+        } finally {
+          worker.terminate();
+          cancelMediaPreview = null;
+          if (panel.isConnected) {
+            button.onclick = preview;
+            button.textContent = "Preview compressed size";
+          }
         }
-        blob = await response.blob();
-        if (blob.type !== (kind === "pdf" ? "application/pdf" : "video/mp4"))
-          throw new Error("The compression service is unavailable.");
       }
       if (!panel.isConnected) return;
       const suffix = {image:"webp", pdf:"pdf", video:"mp4"}[kind];

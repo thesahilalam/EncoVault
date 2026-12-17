@@ -1,4 +1,0 @@
-fastapi==0.115.14
-python-multipart==0.0.22
-PyMuPDF==1.26.5
-imageio-ffmpeg==0.6.0

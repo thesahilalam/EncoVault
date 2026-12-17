@@ -1,9 +1,14 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { fileURLToPath } from 'node:url';
-import { copyFileSync, cpSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync } from 'node:fs';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
+const mediaDir = resolve(projectRoot, 'frontend/media-libs');
+mkdirSync(mediaDir, {recursive:true});
+for (const asset of ['pdf-lib/dist/pdf-lib.min.js', '@ffmpeg/core/dist/umd/ffmpeg-core.js', '@ffmpeg/core/dist/umd/ffmpeg-core.wasm']) {
+  copyFileSync(resolve(projectRoot, 'node_modules', asset), resolve(mediaDir, asset.split('/').pop()));
+}
 const isProduction = process.env.NODE_ENV === 'production';
 
 export default defineConfig({
@@ -41,6 +46,7 @@ export default defineConfig({
   plugins: [{
     name: 'copy-classic-ui-scripts',
     closeBundle() {
+      cpSync(mediaDir, resolve(projectRoot, 'dist/media-libs'), {recursive:true});
       cpSync(resolve(projectRoot, 'frontend/js'), resolve(projectRoot, 'dist/js'), { recursive: true });
       copyFileSync(resolve(projectRoot, 'frontend/app.js'), resolve(projectRoot, 'dist/app.js'));
     },

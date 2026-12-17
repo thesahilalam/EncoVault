@@ -7,7 +7,7 @@ EncoVault is a local learning and demo tool for **Data Encryption and Compressio
 - Learn and run Caesar, AES, RSA, RLE, Huffman, and LZW.
 - Encrypt only, compress only, or run both in either order.
 - Lock and unlock arbitrary files locally with password-derived AES-GCM; optional gzip compression runs before encryption when it reduces size. A folder or multi-file selection becomes one `.encovault` archive.
-- ZIP and WebP run in the browser. For PDF and video previews, install dependencies with `python3 -m pip install -r backend/requirements.txt` and run `python3 -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000` from the project root. Open http://127.0.0.1:8000/compression.html and select one file. Preview sends PDFs and videos (up to 250 MB) to this local service. Adjust strength and preview again to compare exact sizes before downloading. Strength is an encoder setting, not a guaranteed percentage reduction. MP4 output includes the first video and first audio stream. Batches and folders use ZIP.
+‑ Run `npm ci` and `npm run dev` from the project root. ZIP, WebP, PDF (embedded JPEG optimization) and video (FFmpeg WebAssembly) run on-device. Browser memory and video duration affect performance. Use `npm run build` before serving static files.
 - Process pasted text or load a text file (up to 500 KB) in the browser.
 - Compare input/output size and elapsed processing time, inspect algorithm metadata, and download the result.
 - Reverse single-step encryption/compression in Learn mode while the generated metadata remains in the page.
@@ -32,7 +32,7 @@ cd backend
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The UI is served by FastAPI; opening `frontend/index.html` directly is not the supported setup because API calls expect the local server.
+Use the Vite server for the website. FastAPI is optional for the learning API. Run the frontend build first if serving static files through FastAPI.
 
 ## Project layout
 

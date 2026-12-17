@@ -59,7 +59,7 @@ cd frontend && npm run dev          # http://localhost:3000
 # Production build
 cd frontend && npm run build        # → /dist/
 
-# Backend (required for local PDF/video previews, uses PyMuPDF and imageio-ffmpeg)
+# Optional backend for the learning API
 cd backend && python3 -m uvicorn app.main:app --port 8000
 
 # Version bump
@@ -74,7 +74,7 @@ npm run bump:major     # major
 
 - **No bundler** — classic `<script>` tags in `index.html` (load order matters)
 - **ES2020** — `const`/`let`, arrow functions, optional chaining, nullish coalescing
-- **No external deps** — pure browser APIs (`crypto.subtle`, `CompressionStream`)
+- PDF and video previews run in js/media-worker.js using pdf-lib and FFmpeg WebAssembly. Vite copies the pinned assets into media-libs on startup and build.
 - **Error handling** — `try/catch` with user-friendly `showMessage()`
 - **Security** — `secureWipe()` for sensitive buffers, constant-time compare
 - **Naming** — camelCase functions, PascalCase constructors, UPPER_SNAKE constants
