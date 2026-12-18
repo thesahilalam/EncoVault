@@ -152,9 +152,14 @@ function renderHome() {
 
 function bootApp() {
   if (!content) return;
-  if (mode === "crypto") { setAppMode("crypto"); renderFileTool(); }
+  if (mode === "crypto") { setAppMode(location.hash === "#unlock" ? "unlock" : "crypto"); renderFileTool(); }
   else if (mode === "compress") renderCompressionTool();
-  else if (mode === "simulation") { setAppMode("lab"); renderLab("classical"); }
+  else if (mode === "simulation") {
+    setAppMode("lab");
+    const lesson = location.hash.slice(1);
+    renderLab(["rle","huffman"].includes(lesson) ? "compression" : "classical",
+      ["aes","huffman"].includes(lesson) ? 1 : 0);
+  }
   else { setAppMode("home"); renderHome(); }
 }
 bootApp();

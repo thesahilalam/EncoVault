@@ -61,3 +61,7 @@ Open [localhost:3000](http://localhost:3000). The website runs without a Python 
 - [Media worker](frontend/js/media-worker.js) loads pdf-lib or FFmpeg WebAssembly on demand. The website processes selected files on your device. The first video preview downloads the encoder.
 - [Interactive lessons](frontend/js/lessons.js) use a separate [teaching implementation of AES](frontend/js/aes.js) to show intermediate round values.
 - [Optional FastAPI backend](backend/app/main.py) provides additional learning endpoints for local experiments. To explore them, install `backend/requirements.txt` in a Python virtual environment and run `python -m uvicorn app.main:app --app-dir backend --port 8000` from the repository root. Open [API documentation](http://localhost:8000/docs). Data submitted through these endpoints goes to the local server.
+
+## Learn
+
+Open `learn.html` for the **Knowledge Tree** and **How EncoVault Works**. Search for a topic, expand a branch or follow a link to a simulation. The workflow view explains how the browser locks and restores files and how it chooses between media conversion and ZIP.

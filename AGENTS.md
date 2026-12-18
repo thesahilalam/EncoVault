@@ -26,6 +26,7 @@ EncoVault/
 │   ├── encryption-decryption.html # File vault page
 │   ├── compression.html    # ZIP and single-file WebP, PDF and MP4 previews
 │   ├── simulation.html     # Learning labs page
+│   ├── learn.html          # Knowledge Tree and file workflows (js/learn.js)
 │   ├── styles.css          # Light-only design system
 │   ├── app.js              # Router + boot (loaded last)
 │   └── js/
@@ -35,7 +36,7 @@ EncoVault/
 │       ├── compress.js     # ZIP and media preview controls
 │       ├── media-worker.js  # PDF and video processing
 │       ├── file-security.js # lockFiles()/unlockFiles() flow
-│       ├── reference.js    # Learn + lab navigation
+│       ├── reference.js    # Simulation navigation
 │       ├── lessons.js      # Caesar, AES (128-bit block trace and GCM), RLE and Huffman
 │       ├── store.js        # Reactive state (files/ui/crypto/settings)
 │       ├── ui.js           # Helpers: showMessage, showProgress, etc.
@@ -109,7 +110,7 @@ npm run bump:major     # major
 | `archive.js` | `encryptSelection`, `decryptFile`, `shamirSplit`, `shamirCombine`, `makeKeyFile`, `timeLockCheck` | Core crypto + key mgmt |
 | `store.js` | `useStore()`, `useFiles()`, `useUI()`, `useCrypto()`, `useSettings()` | Reactive state slices |
 | `file-security.js` | `lockFiles()`, `unlockFiles()` | High-level lock/unlock flow |
-| `reference.js` | `renderLearn()`, `renderLab()`, `renderLabTool()` | Learn + Labs UI |
+| `reference.js` | `renderLab()`, `renderLabTool()` | Simulation UI |
 
 ---
 
@@ -148,3 +149,5 @@ ln -sf AGENTS.md instructions.md
 *Keep this file current.*
 
 The light mint homepage includes an About EncoVault section with project and AI assistance credits.
+
+Learn uses a standalone classic script. Keep workflow explanations aligned with the file tools. Links to simulation.html use #caesar, #aes, #rle or #huffman. The vault accepts #unlock.

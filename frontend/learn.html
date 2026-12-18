@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Explore file security and compression with examples and step-by-step diagrams."><meta name="color-scheme" content="light"><meta name="theme-color" content="#cfefde"><title>EncoVault · Learn</title><link rel="stylesheet" href="styles.css?v=2.0.31"></head>
+<body data-page="learn"><div class="app-shell"><header class="topnav"><a class="brand" href="home.html" aria-label="EncoVault Home"><span class="brand-mark">E</span><span><strong>EncoVault</strong><small>FILE SECURITY TOOLKIT</small></span></a><nav class="topnav-nav" aria-label="Main navigation"><a class="nav-btn" data-nav="home" href="home.html"><span class="nav-icon">⌂</span>Home</a><a class="nav-btn" data-nav="crypto" href="encryption-decryption.html"><span class="nav-icon">🔐</span>Encryption/Decryption</a><a class="nav-btn" data-nav="compress" href="compression.html"><span class="nav-icon">⌁</span>Compression</a><a class="nav-btn" data-nav="simulation" href="simulation.html"><span class="nav-icon">🧪</span>Simulation</a><a class="nav-btn active" data-nav="learn" aria-current="page" href="learn.html"><span class="nav-icon" aria-hidden="true">📖</span>Learn</a></nav></header><main class="main-area"><section class="content" id="content">
+  <div class="page-head"><div class="page-head-text">
+    <h1 class="page-title">Learn</h1>
+    <p class="page-subtitle">Explore the ideas behind file security and compression, or follow a file through EncoVault.</p>
+  </div></div>
+  <div class="lab-tabs learn-tabs" role="tablist" aria-label="Learning views">
+    <button class="lab-tab active" id="tree-tab" role="tab" aria-selected="true" aria-controls="tree">Knowledge Tree</button>
+    <button class="lab-tab" id="works-tab" role="tab" aria-selected="false" aria-controls="works" tabindex="-1">How EncoVault Works</button>
+  </div>
+  <section id="tree" role="tabpanel" aria-labelledby="tree-tab">
+    <div class="work-card tree-card">
+      <input class="field" type="search" id="topic-search" placeholder="Search topics, e.g. AES or ZIP" aria-label="Search topics">
+      <div class="tree-tools"><button id="expand">Expand all</button><button id="collapse">Collapse all</button></div>
+      <div id="branches"></div>
+      <p id="no-match" role="status" hidden>No matching topics. Try a shorter word.</p>
+    </div>
+    <article id="topic" class="work-card" aria-live="polite" tabindex="-1"></article>
+  </section>
+  <section id="works" role="tabpanel" aria-labelledby="works-tab" hidden></section>
+</section></main></div>
+<script src="js/learn.js"></script>
+</body></html>

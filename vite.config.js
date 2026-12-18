@@ -28,6 +28,7 @@ export default defineConfig({
         main: resolve(projectRoot, 'frontend/home.html'),
         encryptionDecryption: resolve(projectRoot, 'frontend/encryption-decryption.html'),
         compression: resolve(projectRoot, 'frontend/compression.html'),
+        learn: resolve(projectRoot, 'frontend/learn.html'),
         simulation: resolve(projectRoot, 'frontend/simulation.html'),
       },
       output: {
