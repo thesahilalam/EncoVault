@@ -603,6 +603,15 @@ h1, h2, h3, h4 { margin: 0; color: var(--ink); }
 .lab-tabs-sub .lab-tab-sub.active { background:var(--primary); color:white; }
 .work-card.lesson { border-radius:20px; box-shadow:0 8px 32px #22327409; }
 .lesson h2 { letter-spacing:-.035em; }
+.lesson-theory { color: var(--ink-2); line-height: 1.65; }
+.lesson-theory p { margin: 8px 0 12px; max-width: 85ch; }
+.lesson-theory summary { cursor: pointer; color: var(--primary-600); font-weight: 600; font-size: 14px; }
+.lesson-theory details[open] { padding: 14px 16px; border-radius: 12px; background: var(--surface-2); }
+.lesson-theory details details[open] { background: white; }
+.lesson-facts { display: grid; gap: 12px 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin: 16px 0; }
+.lesson-facts dt, .lesson-theory h3 { color: var(--ink); font-size: 15px; font-weight: 650; }
+.lesson-facts dd { margin: 4px 0 0; }
+.lesson-facts a { display: block; margin-top: 4px; color: var(--primary-600); font-size: 13px; }
 .lesson .stage { background:linear-gradient(130deg,#f4f5ff,#f7fafc); border:1px solid #dfe4f6; }
 .lesson .stage small { color:#4338ca; font-weight:650; }
 .lesson .stage h3 { font-size:21px; letter-spacing:-.02em; }

@@ -8,7 +8,7 @@ function tiles(values, start = -1, end = start + 1) {
 function shiftFrames(chars, shift) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   let result = "";
-  return chars.map((char, i) => {
+  const frames = chars.map((char, i) => {
     const index = /^[a-z]$/i.test(char) ? alphabet.indexOf(char.toUpperCase()) : -1;
     const next = (index + shift + 26) % 26;
     const letter = index < 0 ? char : char === char.toLowerCase() ? alphabet[next].toLowerCase() : alphabet[next];
@@ -23,25 +23,54 @@ function shiftFrames(chars, shift) {
       result
     };
   });
+  frames.push({
+    title: shift > 0 ? "Encryption complete" : "Decryption complete",
+    note: "To reverse the shift, move each letter the same distance in the opposite direction.",
+    visual: tiles(chars) + tiles([...result]),
+    result: "Original: " + chars.join("") + "\nShift: " + Math.abs(shift) +
+      (shift > 0 ? " forward\nEncrypted: " : " backward\nDecrypted: ") + result
+  });
+  return frames;
 }
 
 function runFrames(chars) {
   const frames = [], runs = [];
+  let encoded = "";
   for (let first = 0; first < chars.length;) {
     let end = first + 1;
     while (chars[end] === chars[first]) end++;
     const symbol = chars[first] === " " ? "␣" : chars[first];
     runs.push(symbol + " × " + (end - first));
+    // Escape literal digits and backslashes so counts can have multiple digits.
+    if (/[0-9\\]/.test(chars[first])) encoded += "\\";
+    encoded += chars[first] + (end - first);
     frames.push({
       title: runs.at(-1),
       note: "Count identical symbols in a row. A different symbol starts a new group.",
       visual: tiles(chars, first, end) + tiles(runs, runs.length - 1),
-      result: runs.join("  |  ")
+      result: "Encoded so far: " + encoded
     });
     first = end;
   }
-  frames.push({title:"Decode the runs", note:"Repeat each symbol as many times as its count. For short groups, storing counts can increase the file size.",
-    visual:tiles(runs) + tiles(chars), result:chars.join("")});
+  const original = chars.join("");
+  const decoded = encoded.replace(/\\?([\s\S])([0-9]+)/gu,
+    (_, symbol, count) => symbol.repeat(Number(count)));
+  const encoder = new TextEncoder();
+  const before = encoder.encode(original).length;
+  const after = encoder.encode(encoded).length;
+  const difference = Math.abs(before - after);
+  const size = n => n + (n === 1 ? " byte" : " bytes");
+  const change = (after > before ? "Extra space used: " : "Space saved: ") +
+    size(difference) + " (" + (100 * difference / before).toFixed(2) + "%)";
+  frames.push({
+    title: "Encoding and decoding results",
+    note: "Read each symbol and repeat it by its count. Sizes use UTF-8 bytes. " +
+      (after > before ? "Short runs can take more space because each count adds a digit. " : "") +
+      (/[0-9\\]/.test(original) ? "A backslash marks a literal digit or backslash." : ""),
+    visual: tiles(runs),
+    result: ["Original: " + original, "Encoded: " + encoded, "Decoded: " + decoded,
+      "Original size: " + size(before), "Encoded size: " + size(after), change].join("\n")
+  });
   return frames;
 }
 
@@ -81,8 +110,20 @@ function huffmanFrames(chars) {
     frames.push({title:"Encode symbol " + (i + 1), note:"Add the highlighted symbol’s code to the end of the output.",
       visual:tiles(chars,i) + tiles(table,[...codes.keys()].indexOf(char)), result:bits});
   });
-  frames.push({title:"Compare the sizes", note:"This counts only the encoded message. A saved file also needs a code table and may need extra bits to fill the last byte.",
-    visual:tiles(table), result:new TextEncoder().encode(chars.join("")).length * 8 + " UTF-8 bits → " + bits.length + " encoded bits"});
+  const lookup = new Map([...codes].map(([symbol, code]) => [code, symbol]));
+  let decoded = "", prefix = "";
+  for (const bit of bits) {
+    prefix += bit;
+    if (lookup.has(prefix)) {
+      decoded += lookup.get(prefix);
+      prefix = "";
+    }
+  }
+  const inputBits = new TextEncoder().encode(chars.join("")).length * 8;
+  frames.push({title:"Compare the sizes", note:"Read bits until a code matches, then start the next symbol. The savings below exclude the code table and padding.",
+    visual:tiles(table), result:["Original: " + chars.join(""), "Encoded: " + bits,
+      "Decoded: " + decoded, inputBits + " UTF-8 bits → " + bits.length + " encoded bits",
+      "Message bits saved: " + (100 * (1 - bits.length / inputBits)).toFixed(2) + "%"].join("\n")});
   return frames;
 }
 
@@ -159,7 +200,8 @@ function blockFrames(value) {
       note = "Match each byte with the key byte in the same position. XOR gives 0 for matching bits and 1 for different bits. Round 0 uses the original key. Later rounds use keys derived from it.";
       const binary = n => n.toString(2).padStart(8,"0");
       result = `${binary(before[0])} ⊕ ${binary(roundKey[0])} = ${binary(after[0])}  (${hex(after[0])})`;
-      if (round === 10) result += "\nCiphertext • " + AES.hex(after);
+      if (round === 10) result += "\nOriginal: " + value + "\nInput block: " + AES.hex(block) +
+        "\nCiphertext: " + AES.hex(after) + "\n10 rounds · 16 bytes in → 16 bytes out";
     }
     const visual = '<div class="matrices">' + grid("Before",before,source)
       + (roundKey ? grid("Round key",roundKey,[0]) : "") + grid("After",after,destination) + "</div>";
@@ -171,11 +213,91 @@ function blockFrames(value) {
   return frames;
 }
 
+const lessonTheory = {
+  "Caesar Cipher": {
+    type: "Substitution cipher",
+    origin: "Julius Caesar used it in the first century BCE. The historian Suetonius described a shift of three letters in Caesar’s private letters.",
+    purpose: "Hide a written message from readers who do not know the shift.",
+    insight: "The key is a number. A shift of 26 brings every English letter back to its starting point.",
+    source: "https://lexundria.com/suet_jul/56.6/r",
+    reference: "Suetonius, Life of Julius Caesar, section 56",
+    idea: "A Caesar cipher replaces each letter with another letter a fixed distance away. The shift is the key.",
+    example: "Number the letters from A = 0 to Z = 25. With a shift of 3, Z becomes 25 + 3 = 28. Subtract 26 to wrap around to 2, which is C. To decrypt, move back by 3.",
+    use: "This is useful for puzzles and learning substitution. There are only 25 nonzero shifts in English, so someone can try every key quickly.",
+    tryIt: "Encrypt MEET with a shift of 3. Why do both E’s turn into H?",
+    answer: "The same shift applies to every letter. Repeated letters keep their pattern, which gives clues about the original text."
+  },
+  "AES · Rounds & GCM": {
+    type: "Symmetric block cipher",
+    origin: "Joan Daemen and Vincent Rijmen designed Rijndael. NIST selected it in 2000 and published the Advanced Encryption Standard (AES) in 2001.",
+    purpose: "Protect private data such as files and messages using a shared secret key.",
+    insight: "AES-128, AES-192 and AES-256 use 10, 12 and 14 rounds respectively. The number in the name is the key size in bits. The block size stays at 128 bits.",
+    source: "https://www.nist.gov/news-events/news/2001/12/commerce-secretary-announces-new-standard-global-information-security",
+    reference: "NIST, announcement of the AES standard",
+    idea: "AES uses the same secret key to encrypt and decrypt. It works on 16 bytes at a time. The key length determines how many rounds it runs.",
+    example: "The grid starts with a key step. SubBytes replaces each byte, ShiftRows moves bytes across columns, and MixColumns combines bytes within a column. AddRoundKey then mixes in a key derived for that round. The last round skips MixColumns.",
+    use: "The rounds demo uses AES-128 and a public example key. EncoVault uses AES-256 with GCM. GCM encrypts a series of counter values and combines the results with the message. It also creates a tag to detect changes. Each encryption with the same key needs a unique nonce.",
+    tryIt: "Switch to the GCM tamper test. Why does changing just one bit stop the message from opening?",
+    answer: "The receiver checks the tag against the data it received. The changed data fails that check, so the browser withholds the message."
+  },
+  "Run-length encoding": {
+    type: "Lossless compression by repetition",
+    origin: "RLE has no widely credited single inventor. A 1966 patent application already described it as an existing technique for computer and fax signals.",
+    purpose: "Save space when the same value appears many times in a row.",
+    insight: "A run ends as soon as the symbol changes. Sorting the input could create longer runs, but the decoder would lose the original order.",
+    source: "https://patents.google.com/patent/US3484750A/en",
+    reference: "Statistical Encoding, filed in 1966, background section",
+    idea: "Run-length encoding (RLE) stores a group of identical symbols in a row as one symbol and a count. It is lossless, so decoding restores the exact input.",
+    example: "AAAABBCCA becomes A × 4, B × 2, C × 2, A × 1. The last A starts a new run because two C’s separate it from the first group.",
+    use: "RLE works well for simple images with large areas of one colour. A detailed photo changes colour often, so storing a count for every short run can make it larger.",
+    tryIt: "Compare AAAABBBB with ABABABAB. Both have four A’s and four B’s. Which one needs fewer runs?",
+    answer: "AAAABBBB needs two runs. ABABABAB needs eight. If each symbol and each count takes one byte, the outputs take 4 and 16 bytes respectively."
+  },
+  "Huffman coding": {
+    type: "Lossless compression by frequency",
+    origin: "David A. Huffman published his method in 1952 in a paper called A Method for the Construction of Minimum-Redundancy Codes.",
+    purpose: "Reduce the average number of bits needed to represent each symbol.",
+    insight: "When two symbols have the same count, either can go on the left. Two correct trees can produce different codes with the same total bit count.",
+    source: "https://doi.org/10.1109/JRPROC.1952.273898",
+    reference: "David A. Huffman, original paper (1952)",
+    idea: "Huffman coding gives shorter bit patterns to frequent symbols. It counts symbols across the whole message, even when they appear far apart.",
+    example: "In BANANA, A appears 3 times, N twice and B once. Join B and N to make a group of 3, then join it with A. One valid code is A = 0, B = 10, N = 11. This uses 3 × 1 + 1 × 2 + 2 × 2 = 9 bits.",
+    use: "ZIP uses Huffman coding as part of DEFLATE. A decoder needs the codes too, so storing a code table can outweigh the savings on short messages.",
+    tryIt: "How can a decoder read 100110110 without spaces between codes?",
+    answer: "No complete code starts another code. Follow the tree until you reach a symbol, then return to the top. With the example codes, 10 · 0 · 11 · 0 · 11 · 0 spells BANANA."
+  }
+};
+
+function theoryPanel(name) {
+  const theory = lessonTheory[name];
+  return `<aside class="lesson-theory">
+    <p>${theory.idea}</p>
+    <details>
+      <summary>History, purpose and examples</summary>
+      <dl class="lesson-facts">
+        <div><dt>Type</dt><dd>${theory.type}</dd></div>
+        <div><dt>Purpose</dt><dd>${theory.purpose}</dd></div>
+        <div><dt>Origins and dates</dt><dd>${theory.origin} <a href="${theory.source}" target="_blank" rel="noopener noreferrer">${theory.reference} ↗</a></dd></div>
+        <div><dt>Key idea</dt><dd>${theory.insight}</dd></div>
+      </dl>
+      <h3>How it works</h3>
+      <p>${theory.example}</p>
+      <h3>Uses and limits</h3>
+      <p>${theory.use}</p>
+      <details>
+        <summary>${theory.tryIt}</summary>
+        <p>${theory.answer}</p>
+      </details>
+    </details>
+  </aside>`;
+}
+
 function startLesson(root, name) {
   const aes = name.startsWith("AES");
   const caesar = name.startsWith("Caesar");
-  const sample = {"Caesar Cipher":"ZAP","AES · Rounds & GCM":"HELLO","Run-length encoding":"AAAABBCCA","Huffman coding":"BANANA"}[name];
+  const sample = {"Caesar Cipher":"ZAP","AES · Rounds & GCM":"HELLO","Run-length encoding":"aaabbcc","Huffman coding":"BANANA"}[name];
   root.innerHTML = `<section class="work-card lesson"><h2>${aes ? "Inside AES" : escapeHTML(name)}</h2>
+    ${theoryPanel(name)}
     ${aes ? '<label class="aes-view">Explore <select class="field" id="aes-view"><option value="rounds">AES-128 · Internal rounds</option><option value="gcm">AES-GCM · Tamper test</option></select></label>' : ""}
     <form><label>Sample text<input class="field" id="sim-input" maxlength="40" value="${sample}" required></label>
     ${caesar ? '<label>Shift<input class="field" id="sim-key" type="number" min="1" max="25" value="3" required></label><label>Action<select class="field" id="sim-mode"><option value="1">Encrypt</option><option value="-1">Decrypt</option></select></label>' : ""}
