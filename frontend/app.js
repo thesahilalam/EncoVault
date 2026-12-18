@@ -61,13 +61,21 @@ function renderCompressionTool(action = "compress") {
 }
 
 function setFiles(fileList) {
+  if (!fileList.length) return;
+  clearMessage();
+  const paths = new Set(selectedFiles.map(file => file.webkitRelativePath || file.name));
+  let duplicates = 0;
   for (const file of fileList) {
     const path = file.webkitRelativePath || file.name;
-    const existing = selectedFiles.findIndex(item => (item.webkitRelativePath || item.name) === path);
-    if (existing >= 0) selectedFiles[existing] = file;
-    else selectedFiles.push(file);
+    if (paths.has(path)) {
+      duplicates++;
+      continue;
+    }
+    paths.add(path);
+    selectedFiles.push(file);
   }
   renderFileList();
+  if (duplicates) showMessage("Skipped " + duplicates + " duplicate " + (duplicates === 1 ? "path" : "paths") + ". Remove the original or rename the new file to add it.", true);
   ["file-picker", "folder-picker"].forEach(id => {
     const input = document.getElementById(id);
     if (input) input.value = "";
@@ -82,7 +90,7 @@ function renderFileList() {
   }
   if (!selectedFiles.length) { list.innerHTML = ""; summary.innerHTML = ""; return; }
   list.innerHTML = selectedFiles.map((file, index) => `<div class="file-item"><span class="file-name">${escapeHTML(file.webkitRelativePath || file.name)}</span><span class="file-size">${formatSize(file.size)}</span><button class="file-remove" type="button" data-remove="${index}" aria-label="Remove file">×</button></div>`).join("");
-  list.querySelectorAll("[data-remove]").forEach(button => button.addEventListener("click", () => { selectedFiles.splice(Number(button.dataset.remove), 1); renderFileList(); }));
+  list.querySelectorAll("[data-remove]").forEach(button => button.addEventListener("click", () => { selectedFiles.splice(Number(button.dataset.remove), 1); clearMessage(); renderFileList(); }));
   const total = selectedFiles.reduce((sum, file) => sum + file.size, 0);
   summary.innerHTML = `<div class="selection-summary"><span class="selection-icon">${selectedFiles.length > 1 ? "▣" : "▤"}</span><span><strong>${selectedFiles.length} ${selectedFiles.length === 1 ? "file" : "files"} selected</strong><small>${formatSize(total)} total</small></span><span class="selection-output">Ready</span></div>`;
   const folders = [...new Set(selectedFiles.filter(file => file.webkitRelativePath).map(file => file.webkitRelativePath.split("/")[0]))];
@@ -100,12 +108,12 @@ function renderFileList() {
   const clear = document.createElement("button");
   clear.className = "browse-button secondary-button";
   clear.textContent = "Clear all";
-  clear.onclick = () => { selectedFiles = []; renderFileList(); };
+  clear.onclick = () => { selectedFiles = []; clearMessage(); renderFileList(); };
   actions.append(add, clear);
   summary.append(actions);
 }
 function resetFileTool() { selectedFiles = []; renderFileList(); clearPasswordInputs(); }
-function clearPasswordInputs() { ["password", "confirm-password"].forEach(id => { const input = document.getElementById(id); if (input) { input.value = ""; input.type = "password"; } }); const reveal = document.getElementById("reveal-password"); if (reveal) reveal.textContent = "SHOW"; updatePasswordStrength(); }
+function clearPasswordInputs() { ["password", "confirm-password"].forEach(id => { const input = document.getElementById(id); if (input) { input.value = ""; input.type = "password"; } }); const reveal = document.getElementById("reveal-password"); if (reveal) { reveal.textContent = "SHOW"; reveal.setAttribute("aria-label","Show password"); reveal.setAttribute("aria-pressed","false"); } updatePasswordStrength(); }
 
 function renderHome() {
   setCrumb("Home"); content.className = "content";
@@ -133,7 +141,12 @@ function renderHome() {
     <div class="info-strip">
       <div class="side-card"><h3>Where your files go</h3><p>Vault, ZIP and image tools run in your browser. PDF and video previews also run on your device.</p></div>
       <div class="side-card"><h3>New to encryption?</h3><p>Start with the Caesar simulation. Change the shift and watch each letter move through the alphabet.</p></div>
-    </div>`;
+    </div>
+    <section class="side-card about-project" aria-labelledby="about-title">
+      <h3 id="about-title">About EncoVault</h3>
+      <p>EncoVault is a B.Tech Computer Science and Engineering project at Jamia Hamdard. It brings file protection and compression together with interactive lessons on how these algorithms work.</p>
+      <p>Designed and developed by <strong>MD Sahil Alam</strong> with help from ChatGPT and OpenAI Codex for planning, coding, debugging and testing.</p>
+    </section>`;
   setActiveNav();
 }
 

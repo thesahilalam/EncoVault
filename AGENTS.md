@@ -9,7 +9,7 @@
 
 **EncoVault** — Local-first file encryption & compression website.
 Simulation scope is four algorithms across two tabs: Caesar and AES-GCM under Encryption; RLE and Huffman under Compression. AES covers internal rounds and a GCM tamper test.
-Vault results include input/output size, elapsed time and repeat download. Multi-file vaults restore as ZIP with original paths. File selection is additive, replacing an existing selection with the same relative path.
+Vault results include input/output size, elapsed time and repeat download. Multi-file vaults restore as ZIP with original paths. File selection is additive, skipping duplicate paths with a warning.
 **Stack:** Vanilla HTML/CSS/JS (classic scripts), FastAPI optional backend.  
 **Deploy:** Vercel (static) + optional FastAPI on Railway/Render.  
 **Version:** See `package.json`.
@@ -146,3 +146,5 @@ ln -sf AGENTS.md instructions.md
 ---
 
 *Keep this file current.*
+
+The light mint homepage includes an About EncoVault section with project and AI assistance credits.

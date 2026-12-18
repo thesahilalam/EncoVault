@@ -9,10 +9,10 @@ mkdirSync(mediaDir, {recursive:true});
 for (const asset of ['pdf-lib/dist/pdf-lib.min.js', '@ffmpeg/core/dist/umd/ffmpeg-core.js', '@ffmpeg/core/dist/umd/ffmpeg-core.wasm']) {
   copyFileSync(resolve(projectRoot, 'node_modules', asset), resolve(mediaDir, asset.split('/').pop()));
 }
-const isProduction = process.env.NODE_ENV === 'production';
+
 
 export default defineConfig({
-  base: isProduction ? '/EncoVault/' : '/',  // Only use base path in production
+  base: './',
   root: 'frontend',
   build: {
     outDir: '../dist',
@@ -24,6 +24,7 @@ export default defineConfig({
     },
     rollupOptions: {
       input: {
+        index: resolve(projectRoot, 'frontend/index.html'),
         main: resolve(projectRoot, 'frontend/home.html'),
         encryptionDecryption: resolve(projectRoot, 'frontend/encryption-decryption.html'),
         compression: resolve(projectRoot, 'frontend/compression.html'),

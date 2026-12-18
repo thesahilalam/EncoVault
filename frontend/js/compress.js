@@ -75,7 +75,7 @@ function configureCompression(button) {
         if (blob.type !== "image/webp") throw new Error("WebP encoding unavailable in this browser.");
       } else {
         const limit = kind === "video" ? 500 : 110;
-        if (file.size > limit * 1024 * 1024) throw new Error("Choose a file under " + limit + " MB.");
+        if (file.size > limit * 1024 * 1024) throw new Error("Choose a file under " + limit + " MiB.");
         const worker = new Worker("js/media-worker.js");
         button.disabled = false;
         button.textContent = "Cancel preview";
@@ -93,8 +93,8 @@ function configureCompression(button) {
           });
         } finally {
           worker.terminate();
-          cancelMediaPreview = null;
           if (panel.isConnected) {
+            cancelMediaPreview = null;
             button.onclick = preview;
             button.textContent = "Preview compressed size";
           }
@@ -127,7 +127,7 @@ async function compressFiles(){
     const outputName=folderMode?"EncoVault-archive.zip":(selectedFiles.length===1?`${selectedFiles[0].name.replace(/\.[^/.]+$/,"")}.zip`:"EncoVault-archive.zip");
     const originalTotal=selectedFiles.reduce((s,f)=>s+f.size,0);
     downloadBlob(archive,outputName);
-    showResults("Compression complete",[{name:outputName,source:`${selectedFiles.length} file${selectedFiles.length===1?"":"s"}`,detail:`${formatSize(originalTotal)} → ${formatSize(archive.size)} · ${sizeChange(originalTotal,archive.size)} · standard .zip`}],"created");
+    showResults("Compression complete",[{name:outputName,blob:archive,source:`${selectedFiles.length} file${selectedFiles.length===1?"":"s"}`,detail:`${formatSize(originalTotal)} → ${formatSize(archive.size)} · ${sizeChange(originalTotal,archive.size)} · standard .zip`}],"created");
     resetFileTool();
   }catch(error){showMessage(error.message||"Could not compress the selected files.",true);}
   finally{button.disabled=selectedFiles.length===0;}
@@ -156,7 +156,7 @@ async function decompressFiles(){
         for(const entry of entries){
           const safeName=entry.path.replaceAll("/", "__");
           downloadBlob(entry.blob,safeName);
-          results.push({name:safeName,source:file.name,detail:"extracted"});
+          results.push({name:safeName,blob:entry.blob,source:file.name,detail:"extracted"});
         }
       }
     }
